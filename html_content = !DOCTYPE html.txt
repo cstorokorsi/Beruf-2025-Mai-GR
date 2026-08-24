@@ -1,0 +1,646 @@
+html_content = """<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Német Nyelv Feladatgyűjtemény</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --correct-color: #27ae60;
+            --incorrect-color: #e74c3c;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .view {
+            display: none;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Menu View Styles */
+        .task-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .task-card {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border-left: 5px solid var(--secondary-color);
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            background: #e2e8f0;
+        }
+
+        .task-card h3 {
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .task-card p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .overall-score {
+            background: #e8f4f8;
+            border: 1px solid var(--secondary-color);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Task View Styles */
+        .task-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .text-title {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: var(--primary-color);
+        }
+
+        .task-text {
+            font-size: 1.05rem;
+            line-height: 2.2;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        select {
+            padding: 6px 10px;
+            font-size: 0.95rem;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+            margin: 0 4px;
+            max-width: 100%;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        select.correct {
+            border-color: var(--correct-color);
+            background-color: #e8f8f0;
+            color: var(--correct-color);
+            font-weight: bold;
+        }
+
+        select.incorrect {
+            border-color: var(--incorrect-color);
+            background-color: #fde8e8;
+            color: var(--incorrect-color);
+            font-weight: bold;
+        }
+
+        .example {
+            font-weight: bold;
+            text-decoration: underline;
+            color: #555;
+            padding: 2px 6px;
+            background-color: #eee;
+            border-radius: 4px;
+        }
+
+        /* Options list style for reference */
+        .options-reference {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: var(--border-radius);
+        }
+
+        .options-reference h4 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+        }
+
+        .option-item {
+            font-size: 0.95rem;
+        }
+
+        /* Buttons & Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-reset {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #d35400;
+        }
+
+        .btn-home {
+            background-color: #7f8c8d;
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-home:hover {
+            background-color: #95a5a6;
+        }
+
+        /* Result display */
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            .view {
+                padding: 15px;
+            }
+            .controls {
+                flex-direction: column;
+            }
+            .btn-home {
+                margin-left: 0;
+            }
+            .task-text {
+                font-size: 1rem;
+                line-height: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Német Nyelv Feladatgyűjtemény</h1>
+    </header>
+
+    <!-- FŐOLDAL / MENÜ -->
+    <div id="menu-view" class="view active">
+        <ul class="task-list">
+            <li class="task-card" onclick="openTask('task1')">
+                <div>
+                    <h3>1. Feladat</h3>
+                    <p>Freiwilligenarbeit im Ausland (8 Punkte)</p>
+                </div>
+                <span id="badge-task1" style="font-weight: bold; color: var(--secondary-color);">- / 8</span>
+            </li>
+            <li class="task-card" onclick="openTask('task3')">
+                <div>
+                    <h3>3. Feladat</h3>
+                    <p>Unter der Erde arbeiten (6 Punkte)</p>
+                </div>
+                <span id="badge-task3" style="font-weight: bold; color: var(--secondary-color);">- / 6</span>
+            </li>
+        </ul>
+
+        <div class="overall-score" id="overall-score">
+            Összesített eredmény: 0 / 14 pont (0%)
+        </div>
+    </div>
+
+    <!-- 1. FELADAT NÉZET -->
+    <div id="task1-view" class="view">
+        <div class="task-title">
+            1. Was passt in den Text? Unterstreichen Sie das richtige Wort. (0) ist ein Beispiel für Sie.
+        </div>
+        
+        <div class="text-title">Freiwilligenarbeit im Ausland</div>
+
+        <div class="task-text">
+            Maike, 18, betreut gerade Kinder in Lettland:<br><br>
+            „Nach meinem Abitur wollte ich nicht sofort studieren, <span class="example">sondern</span><b>(0)</b> etwas von der Welt sehen. 
+            Meine Schwester hatte vergangenes Jahr einen Europäischen Freiwilligendienst absolviert, so kam ich auf die Idee, 
+            <select id="t1_q1">
+                <option value="">-- (1) --</option>
+                <option value="A">A) ich</option>
+                <option value="B">B) mich</option>
+                <option value="C">C) mir</option>
+                <option value="D">D) sich</option>
+            </select><b>(1)</b> ebenfalls darum zu bewerben. 
+            Man hat mir ein Projekt in Lettland vorgeschlagen. Lettland? Ich hatte 
+            <select id="t1_q2">
+                <option value="">-- (2) --</option>
+                <option value="A">A) kein</option>
+                <option value="B">B) keine</option>
+                <option value="C">C) keinen</option>
+                <option value="D">D) keins</option>
+            </select><b>(2)</b> Ahnung von dem Land, von der Sprache, der Kultur, ich dachte aber: Ja, warum eigentlich nicht? 
+            Vier Stunden von der Hauptstadt Riga entfernt, in einem kleinen Örtchen mitten 
+            <select id="t1_q3">
+                <option value="">-- (3) --</option>
+                <option value="A">A) an</option>
+                <option value="B">B) auf</option>
+                <option value="C">C) nach</option>
+                <option value="D">D) von</option>
+            </select><b>(3)</b> dem Land, kümmere ich mich nun seit ein paar Monaten 
+            <select id="t1_q4">
+                <option value="">-- (4) --</option>
+                <option value="A">A) bei</option>
+                <option value="B">B) mit</option>
+                <option value="C">C) um</option>
+                <option value="D">D) von</option>
+            </select><b>(4)</b> Kinder und Jugendliche aus der Region, gebe ihnen Englischunterricht oder bastle mit ihnen.<br><br>
+            Wenn ich nicht arbeite, 
+            <select id="t1_q5">
+                <option value="">-- (5) --</option>
+                <option value="A">A) gehe</option>
+                <option value="B">B) mag</option>
+                <option value="C">C) versuche</option>
+                <option value="D">D) will</option>
+            </select><b>(5)</b> ich möglichst viel zu reisen, durch die Nachbarstaaten Estland und Litauen, aber auch nach Russland. 
+            Eigentlich hatte ich den Plan, nach meiner Rückkehr aus Lettland Deutsch und Anglistik 
+            <select id="t1_q6">
+                <option value="">-- (6) --</option>
+                <option value="A">A) studiere</option>
+                <option value="B">B) studieren</option>
+                <option value="C">C) studiert</option>
+                <option value="D">D) zu studieren</option>
+            </select><b>(6)</b>, aber nun habe ich ein anderes Ziel: Ich werde in Passau mit European Studies 
+            <select id="t1_q7">
+                <option value="">-- (7) --</option>
+                <option value="A">A) begann</option>
+                <option value="B">B) beginnen</option>
+                <option value="C">C) begonnen</option>
+                <option value="D">D) zu beginnen</option>
+            </select><b>(7)</b>. Ich kann mir sehr gut 
+            <select id="t1_q8">
+                <option value="">-- (8) --</option>
+                <option value="A">A) entscheiden</option>
+                <option value="B">B) planen</option>
+                <option value="C">C) vorhaben</option>
+                <option value="D">D) vorstellen</option>
+            </select><b>(8)</b>, eines Tages in einer EU-Organisation zu arbeiten und mitzuwirken.“
+        </div>
+
+        <div class="result-box" id="result-task1"></div>
+
+        <div class="controls">
+            <button class="btn-submit" onclick="checkTask1()">Megoldások</button>
+            <button class="btn-reset" onclick="resetTask1()">Visszaállítás</button>
+            <button class="btn-home" onclick="showMenu()">Vissza a főoldalra</button>
+        </div>
+    </div>
+
+    <!-- 3. FELADAT NÉZET -->
+    <div id="task3-view" class="view">
+        <div class="task-title">
+            3. Was passt in den Text? Schreiben Sie den entsprechenden Buchstaben in die Rubrik. Achtung! Es gibt einen Buchstaben zu viel. (0) ist ein Beispiel für Sie.
+        </div>
+
+        <div class="text-title">Unter der Erde arbeiten</div>
+
+        <div class="task-text">
+            Unter Wien gibt es riesige Kanäle, <span class="example">die das Abwasser aus der Stadt hinausbringen</span> <b>(0)</b>. 
+            Die ganzen Kanäle sind insgesamt 2400 Kilometer lang! Oskar ist einer der Kanalarbeiter. 
+            „Früher mussten Kanalarbeiter oft durch die stinkenden, dunklen Gänge klettern“, erzählt Oskar. 
+            „Doch das hat sich schon längst geändert. Heute haben wir modernste Technik, 
+            <select id="t3_q16">
+                <option value="">-- (16) --</option>
+                <option value="A">A) aus dem Wasser auf die Straße dringt</option>
+                <option value="B">B) dann ist das sehr anstrengend</option>
+                <option value="C">C) die das Abwasser aus der Stadt hinausbringen</option>
+                <option value="D">D) dass die großen Maschinen nicht hineinpassen</option>
+                <option value="E">E) die uns hilft</option>
+                <option value="F">F) stehen Oskar und seine Kollegen oben auf der Straße</option>
+                <option value="G">G) und reinigen sie</option>
+                <option value="H">H) wenn es ein Problem gibt</option>
+            </select><b>(16)</b>. Es gibt eigene Maschinen und Roboter, die wir unter die Erde schicken. 
+            Sie fahren durch die Kanäle 
+            <select id="t3_q17">
+                <option value="">-- (17) --</option>
+                <option value="A">A) aus dem Wasser auf die Straße dringt</option>
+                <option value="B">B) dann ist das sehr anstrengend</option>
+                <option value="C">C) die das Abwasser aus der Stadt hinausbringen</option>
+                <option value="D">D) dass die großen Maschinen nicht hineinpassen</option>
+                <option value="E">E) die uns hilft</option>
+                <option value="F">F) stehen Oskar und seine Kollegen oben auf der Straße</option>
+                <option value="G">G) und reinigen sie</option>
+                <option value="H">H) wenn es ein Problem gibt</option>
+            </select><b>(17)</b>.“<br><br>
+            Während die Roboter unter der Erde unterwegs sind, 
+            <select id="t3_q18">
+                <option value="">-- (18) --</option>
+                <option value="A">A) aus dem Wasser auf die Straße dringt</option>
+                <option value="B">B) dann ist das sehr anstrengend</option>
+                <option value="C">C) die das Abwasser aus der Stadt hinausbringen</option>
+                <option value="D">D) dass die großen Maschinen nicht hineinpassen</option>
+                <option value="E">E) die uns hilft</option>
+                <option value="F">F) stehen Oskar und seine Kollegen oben auf der Straße</option>
+                <option value="G">G) und reinigen sie</option>
+                <option value="H">H) wenn es ein Problem gibt</option>
+            </select><b>(18)</b>. Sie beobachten alles über eine Kamera und geben dem Roboter Anweisungen. 
+            Deswegen müssen sie sich sehr gut mit Technik auskennen.<br><br>
+            Kanalarbeiter müssen nur dann unter die Erde, 
+            <select id="t3_q19">
+                <option value="">-- (19) --</option>
+                <option value="A">A) aus dem Wasser auf die Straße dringt</option>
+                <option value="B">B) dann ist das sehr anstrengend</option>
+                <option value="C">C) die das Abwasser aus der Stadt hinausbringen</option>
+                <option value="D">D) dass die großen Maschinen nicht hineinpassen</option>
+                <option value="E">E) die uns hilft</option>
+                <option value="F">F) stehen Oskar und seine Kollegen oben auf der Straße</option>
+                <option value="G">G) und reinigen sie</option>
+                <option value="H">H) wenn es ein Problem gibt</option>
+            </select><b>(19)</b>, das der Roboter nicht lösen kann. 
+            Oder wenn ein Kanal so eng ist, 
+            <select id="t3_q20">
+                <option value="">-- (20) --</option>
+                <option value="A">A) aus dem Wasser auf die Straße dringt</option>
+                <option value="B">B) dann ist das sehr anstrengend</option>
+                <option value="C">C) die das Abwasser aus der Stadt hinausbringen</option>
+                <option value="D">D) dass die großen Maschinen nicht hineinpassen</option>
+                <option value="E">E) die uns hilft</option>
+                <option value="F">F) stehen Oskar und seine Kollegen oben auf der Straße</option>
+                <option value="G">G) und reinigen sie</option>
+                <option value="H">H) wenn es ein Problem gibt</option>
+            </select><b>(20)</b>. Dann muss Oskar auf einer kleinen Leiter unter die Erde klettern.<br><br>
+            Heute wird Oskar zu einem Kanal gerufen, 
+            <select id="t3_q21">
+                <option value="">-- (21) --</option>
+                <option value="A">A) aus dem Wasser auf die Straße dringt</option>
+                <option value="B">B) dann ist das sehr anstrengend</option>
+                <option value="C">C) die das Abwasser aus der Stadt hinausbringen</option>
+                <option value="D">D) dass die großen Maschinen nicht hineinpassen</option>
+                <option value="E">E) die uns hilft</option>
+                <option value="F">F) stehen Oskar und seine Kollegen oben auf der Straße</option>
+                <option value="G">G) und reinigen sie</option>
+                <option value="H">H) wenn es ein Problem gibt</option>
+            </select><b>(21)</b>. Oskar und seine Kollegen saugen mit einer Art Riesenstaubsauger das dreckige Wasser ab. 
+            Nach Reinigungsarbeiten wendet sich Oskar wieder seinem Roboter zu – der muss nämlich gleich wieder tief unter die Straßen der Stadt…
+        </div>
+
+        <div class="options-reference">
+            <h4>Válaszlehetőségek:</h4>
+            <div class="options-grid">
+                <div class="option-item"><b>A)</b> aus dem Wasser auf die Straße dringt</div>
+                <div class="option-item"><b>B)</b> dann ist das sehr anstrengend</div>
+                <div class="option-item"><b>C)</b> die das Abwasser aus der Stadt hinausbringen</div>
+                <div class="option-item"><b>D)</b> dass die großen Maschinen nicht hineinpassen</div>
+                <div class="option-item"><b>E)</b> die uns hilft</div>
+                <div class="option-item"><b>F)</b> stehen Oskar und seine Kollegen oben auf der Straße</div>
+                <div class="option-item"><b>G)</b> und reinigen sie</div>
+                <div class="option-item"><b>H)</b> wenn es ein Problem gibt</div>
+            </div>
+        </div>
+
+        <div class="result-box" id="result-task3"></div>
+
+        <div class="controls">
+            <button class="btn-submit" onclick="checkTask3()">Megoldások</button>
+            <button class="btn-reset" onclick="resetTask3()">Visszaállítás</button>
+            <button class="btn-home" onclick="showMenu()">Vissza a főoldalra</button>
+        </div>
+    </div>
+
+    <script>
+        // Key Answers
+        const answers1 = {
+            t1_q1: "B", // mich
+            t1_q2: "B", // keine
+            t1_q3: "B", // auf
+            t1_q4: "C", // um
+            t1_q5: "C", // versuche
+            t1_q6: "D", // zu studieren
+            t1_q7: "B", // beginnen
+            t1_q8: "D"  // vorstellen
+        };
+
+        const answers3 = {
+            t3_q16: "E", // die uns hilft
+            t3_q17: "G", // und reinigen sie
+            t3_q18: "F", // stehen Oskar und seine Kollegen oben auf der Straße
+            t3_q19: "H", // wenn es ein Problem gibt
+            t3_q20: "D", // dass die großen Maschinen nicht hineinpassen
+            t3_q21: "A"  // aus dem Wasser auf die Straße dringt
+        };
+
+        let scores = {
+            task1: { score: 0, max: 8, checked: false },
+            task3: { score: 0, max: 6, checked: false }
+        };
+
+        function showMenu() {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById('menu-view').classList.add('active');
+            updateOverallScore();
+        }
+
+        function openTask(taskId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById(taskId + '-view').classList.add('active');
+        }
+
+        function checkTask1() {
+            let score = 0;
+            const keys = Object.keys(answers1);
+
+            keys.forEach(id => {
+                const select = document.getElementById(id);
+                const val = select.value;
+                select.classList.remove('correct', 'incorrect');
+
+                if (val === answers1[id]) {
+                    score++;
+                    select.classList.add('correct');
+                } else {
+                    select.classList.add('incorrect');
+                }
+            });
+
+            scores.task1.score = score;
+            scores.task1.checked = true;
+
+            const percent = Math.round((score / scores.task1.max) * 100);
+            const resDiv = document.getElementById('result-task1');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `Eredmény: ${score} / ${scores.task1.max} pont (${percent}%)`;
+
+            document.getElementById('badge-task1').innerText = `${score} / ${scores.task1.max} (${percent}%)`;
+            updateOverallScore();
+        }
+
+        function resetTask1() {
+            const keys = Object.keys(answers1);
+            keys.forEach(id => {
+                const select = document.getElementById(id);
+                select.value = "";
+                select.classList.remove('correct', 'incorrect');
+            });
+            document.getElementById('result-task1').style.display = 'none';
+            scores.task1.score = 0;
+            scores.task1.checked = false;
+            document.getElementById('badge-task1').innerText = `- / 8`;
+            updateOverallScore();
+        }
+
+        function checkTask3() {
+            let score = 0;
+            const keys = Object.keys(answers3);
+
+            keys.forEach(id => {
+                const select = document.getElementById(id);
+                const val = select.value;
+                select.classList.remove('correct', 'incorrect');
+
+                if (val === answers3[id]) {
+                    score++;
+                    select.classList.add('correct');
+                } else {
+                    select.classList.add('incorrect');
+                }
+            });
+
+            scores.task3.score = score;
+            scores.task3.checked = true;
+
+            const percent = Math.round((score / scores.task3.max) * 100);
+            const resDiv = document.getElementById('result-task3');
+            resDiv.style.display = 'block';
+            resDiv.innerHTML = `Eredmény: ${score} / ${scores.task3.max} pont (${percent}%)`;
+
+            document.getElementById('badge-task3').innerText = `${score} / ${scores.task3.max} (${percent}%)`;
+            updateOverallScore();
+        }
+
+        function resetTask3() {
+            const keys = Object.keys(answers3);
+            keys.forEach(id => {
+                const select = document.getElementById(id);
+                select.value = "";
+                select.classList.remove('correct', 'incorrect');
+            });
+            document.getElementById('result-task3').style.display = 'none';
+            scores.task3.score = 0;
+            scores.task3.checked = false;
+            document.getElementById('badge-task3').innerText = `- / 6`;
+            updateOverallScore();
+        }
+
+        function updateOverallScore() {
+            const totalScore = scores.task1.score + scores.task3.score;
+            const totalMax = scores.task1.max + scores.task3.max;
+            const totalPercent = Math.round((totalScore / totalMax) * 100);
+
+            document.getElementById('overall-score').innerText = 
+                `Összesített eredmény: ${totalScore} / ${totalMax} pont (${totalPercent}%)`;
+        }
+    </script>
+</body>
+</html>
+"""
+
+with open("nemet_feladatok.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("HTML file created successfully.")
